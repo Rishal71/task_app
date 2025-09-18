@@ -1,0 +1,38 @@
+import 'dart:developer';
+
+import 'package:dio/dio.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:task_app/const/api_constant/api_constant.dart';
+import 'package:task_app/model/patient_model.dart';
+
+class PatientsService {
+  String url = ApiConstant.patientListUrl;
+  Dio dio = Dio(
+    
+  );
+
+  Future<List<PatientModel>?> patientsService() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString('token');
+      final response = await dio.get(
+        url,
+        options: Options(
+          headers: {'Authorization': 'Bearer $token'},
+          sendTimeout: Duration(seconds: 15),
+          receiveTimeout: Duration(seconds: 30),
+        ),
+      );
+      log('Patients Get Successgully');
+      if (response.statusCode == 200) {
+           final data = response.data['patient'] as List;
+      log("Patients Found: ${data.length}");
+      return data.map((e) => PatientModel.fromJson(e)).toList();
+      }
+    } catch (e) {
+      log('patients Not Avalilable service');
+      throw Exception('Patients Service Failed:$e');
+    }
+    return null;
+  }
+}
